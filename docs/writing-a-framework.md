@@ -122,7 +122,8 @@ containerizer routing, `o.MatchesAttributes(reqs)` checks `TEXT` attribute
 equality and `o.SupportsContainer(hasImage, hasFinish)` checks `containerizer`
 (`medios` vs. `docker_shell`) and `images:docker` (including DR-042's requirement
 that tasks with both an image and a finish hook require `containerizer: medios`,
-and that bare tasks without an image require `containerizer: medios`). Fields
+and that bare tasks without an image require `containerizer: medios` or no
+`containerizer` attribute, which means the node's default, `medios`). Fields
 this library does not model are preserved verbatim through decode and encode, so
 you do not lose a field the controller added just because the Go type predates
 it.
