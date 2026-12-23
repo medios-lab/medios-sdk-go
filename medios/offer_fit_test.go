@@ -203,6 +203,11 @@ func TestOfferAttributesAndSupportsContainer(t *testing.T) {
 		},
 	}
 	noAttrOffer := Offer{}
+	unknownCZOffer := Offer{
+		Attributes: []Attribute{
+			{Name: "containerizer", Type: "TEXT", Text: &AttributeText{Value: "other"}},
+		},
+	}
 
 	// AttributeText & MatchesAttributes
 	if v, ok := mediosImgOffer.AttributeText("zone"); !ok || v != "us-west" {
@@ -221,10 +226,13 @@ func TestOfferAttributesAndSupportsContainer(t *testing.T) {
 		t.Fatal("MatchesAttributes(nil) should return true")
 	}
 
-	// SupportsContainer: bare command (!hasImage) is only supported on containerizer == "medios".
+	// SupportsContainer: a bare command (!hasImage) runs on containerizer ==
+	// "medios" and on a node with no containerizer attribute, whose
+	// containerizer is the node's default, medios.
 	for name, off := range map[string]Offer{
 		"mediosImg":      mediosImgOffer,
 		"mediosBareOnly": mediosBareOnlyOffer,
+		"noAttr":         noAttrOffer,
 	} {
 		ct, ok := off.SupportsContainer(false, false)
 		if !ok || ct != "" {
@@ -237,7 +245,7 @@ func TestOfferAttributesAndSupportsContainer(t *testing.T) {
 	}
 	for name, off := range map[string]Offer{
 		"dockerShell": dockerShellOffer,
-		"noAttr":      noAttrOffer,
+		"unknown":     unknownCZOffer,
 	} {
 		if ct, ok := off.SupportsContainer(false, false); ok || ct != "" {
 			t.Errorf("%s SupportsContainer(false, false) = (%q, %v), want (\"\", false)", name, ct, ok)

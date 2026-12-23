@@ -151,9 +151,12 @@ func (o Offer) MatchesAttributes(want map[string]string) bool {
 // build (ContainerMedios, ContainerDocker, or "" for a bare command).
 //
 // Rules:
-//   - When !hasImage (bare command): matches only when the node's
-//     "containerizer" attribute is "medios", returning ("", true); a
-//     "docker_shell" node refuses bare commands with NOT_SUPPORTED.
+//   - When !hasImage (bare command): matches when the node's
+//     "containerizer" attribute is "medios" or absent, returning ("", true).
+//     A node publishes no containerizer attribute of its own, and its
+//     --containerizers flag defaults to "medios", so an absent attribute
+//     means the medios containerizer. A "docker_shell" node, or one naming
+//     any other containerizer, refuses bare commands with NOT_SUPPORTED.
 //   - When hasImage && hasFinish: requires containerizer == "medios" and
 //     "docker" in the comma-separated "images" attribute (DR-042: the docker
 //     executor does not run finish hooks), returning (ContainerMedios, true).
@@ -161,9 +164,9 @@ func (o Offer) MatchesAttributes(want map[string]string) bool {
 //     (ContainerDocker, true); on containerizer == "medios" with "docker" in
 //     "images" returns (ContainerMedios, true); otherwise ("", false).
 func (o Offer) SupportsContainer(hasImage, hasFinish bool) (containerType string, ok bool) {
-	cz, _ := o.AttributeText("containerizer")
+	cz, hasCZ := o.AttributeText("containerizer")
 	if !hasImage {
-		if cz == "medios" {
+		if !hasCZ || cz == "medios" {
 			return "", true
 		}
 		return "", false
